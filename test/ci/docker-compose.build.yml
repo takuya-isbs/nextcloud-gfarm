@@ -1,0 +1,11 @@
+# docker compose override to build the image (test/ci/run.sh build).
+# The image is built with docker-compose.yml, so that the Dockerfile and the
+# build arguments are the same as those for users.
+services:
+  nextcloud:
+    image: ${CI_IMAGE:?CI_IMAGE}
+    build:
+      labels:
+        org.opencontainers.image.source: https://github.com/oss-tsukuba/nextcloud-gfarm
+        org.opencontainers.image.revision: ${CI_IMAGE_REVISION:?CI_IMAGE_REVISION}
+        org.opencontainers.image.version: ${CI_IMAGE_VERSION:?CI_IMAGE_VERSION}

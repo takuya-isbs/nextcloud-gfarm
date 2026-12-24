@@ -1,13 +1,7 @@
-# docker compose override for the regression test with a minimal Gfarm
-# (test/ci/run.sh).  Not for production.
+# Added to test/ci/docker-compose.yml with CI_GFARM=minimal: Gfarm in a
+# container.
 services:
   nextcloud:
-    image: nextcloud-gfarm:ci
-    ports:
-      - 127.0.0.1:${HTTP_PORT:?HTTP_PORT}:80
-    volumes:
-      # no background jobs (cron.php) during the test
-      - ./test/ci/crontab.tmpl:/nc-gfarm/crontab.tmpl:ro
     depends_on:
       gfarm:
         condition: service_healthy
@@ -15,7 +9,7 @@ services:
   gfarm:
     image: nextcloud-gfarm-ci-gfarm:local
     build:
-      context: ./test/ci/gfarm-server
+      context: ./gfarm-server
       args:
         - GFARM_SRC_URL=${GFARM_SRC_URL-https://github.com/oss-tsukuba/gfarm/archive/refs/tags/2.8.13.tar.gz}
     hostname: gfarm
@@ -28,5 +22,3 @@ services:
       interval: 3s
       timeout: 3s
       retries: 100
-    networks:
-      - mynet1

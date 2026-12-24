@@ -1,0 +1,16 @@
+# Added to test/ci/docker-compose.yml with CI_GFARM=docker-dist.
+# The Gfarm servers, jwt-server and Keycloak of docker/dist are started in
+# advance, and Nextcloud joins their network.
+services:
+  nextcloud:
+    environment:
+      XOAUTH2_USER_CLAIM: hpci.id
+      JWT_SERVER_URLS: ${JWT_SERVER_URL:?JWT_SERVER_URL}
+      IMPORT_CA_FROM_TLS_CERTIFICATES_DIR: 1
+    networks:
+      - gfarm_net
+
+networks:
+  gfarm_net:
+    name: ${DOCKER_DIST_NETWORK:-gfarm_net}
+    external: true

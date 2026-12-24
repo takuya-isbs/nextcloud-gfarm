@@ -1,0 +1,9 @@
+# Added on GitHub Actions to "run.sh up" with CI_COMPOSE_EXTRA and
+# CI_GFARM=minimal.  See docker-compose.gha.yml.
+services:
+  gfarm:
+    build:
+      cache_from:
+        - type=gha,scope=gfarm
+      cache_to:
+        - type=gha,scope=gfarm,mode=max

@@ -1,0 +1,8 @@
+# <message><TAB><masked message>
+# common to mask_hash() of Storage/Gfarm.php and gfarm-mount
+/gf/S_alice_dir_abcdefghijklmnopqrstuvwxyz0	/gf/S_alice_dir_abcdef...
+/gf/A_u_d_AB-DE+GHIJKLMNOPQRSTUVWXYZ0.jwt/token.jwt	/gf/A_u_d_AB-DE+....jwt/token.jwt
+a_abcdefghijklmnopqrstuvwxyz0 b_ABCDEFGHIJKLMNOPQRSTUVWXYZ0	a_abcdef... b_ABCDEF...
+too short: _abcdefghijklmnopqrstuvwxyz	too short: _abcdefghijklmnopqrstuvwxyz
+too long: _abcdefghijklmnopqrstuvwxyz01	too long: _abcdefghijklmnopqrstuvwxyz01
+no hash: /home/alice/file_name	no hash: /home/alice/file_name

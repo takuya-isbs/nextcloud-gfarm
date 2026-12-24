@@ -31,10 +31,16 @@ Not released yet.
   shell scripts, and php -l on PHP 8.0 to 8.5, run by GitHub Actions
   on push and pull requests
 - fix shellcheck errors and warnings in shell scripts
-- regression test: test timeouts of gfstatus -S and jwt-agent, and
-  check that nextcloud.log does not contain the password
-- regression test on GitHub Actions with a minimal Gfarm file system
-  (test/ci/run.sh)
+- unit test of the Gfarm external storage and gfarm-mount (`make unit`).
+  `make lint` and `make unit` require only Docker or Podman
+- regression test: test the timeout of jwt-agent, and check that
+  nextcloud.log does not contain the password
+- regression test on GitHub Actions with a minimal Gfarm file system,
+  and with docker/dist of Gfarm for XOAUTH2+jwt-agent (test/ci/run.sh,
+  `make ci` and `make test-e2e`)
+- regression test: test file operations through Nextcloud, recovery from
+  failures, and a storage with a wrong password.  Cases which are tested by
+  the unit test were removed
 - apparmor-fusermount3: rules to add to the AppArmor profile of
   fusermount3 on the host OS (/etc/apparmor.d/fusermount3, e.g. Ubuntu
   26.04), which denies mounting gfarm2fs in the container

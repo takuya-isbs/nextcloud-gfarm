@@ -211,5 +211,5 @@ You can use another reverse proxy by writing your own
 - [AppArmor on the host OS](doc/apparmor.md): required on a host OS
   that has the AppArmor profile of fusermount3 (e.g. Ubuntu 26.04)
 - [Using Keycloak to login](doc/keycloak.md)
-- [For developers](doc/development.md): tests and release procedure
+- [For developers](DEVELOPMENT.md): tests and release procedure
 - [Release notes](RELNOTES.md)

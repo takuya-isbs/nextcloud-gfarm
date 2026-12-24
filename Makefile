@@ -298,3 +298,24 @@ cron-force:
 
 version:
 	@$(EXEC) cat /nc-gfarm/version.txt
+
+### tests for developers (see DEVELOPMENT.md)
+
+.PHONY: lint unit ci test-e2e
+
+# lint and unit run in containers (docker or podman)
+lint:
+	test/lint.sh
+
+PHP_VERSION ?= 8.5
+unit:
+	CONTAINER_OPTS="--init -e UNIT_TEST_CONTAINER=1" \
+		test/container-run.sh docker.io/library/php:$(PHP_VERSION)-cli test/unit/container.sh
+
+# lint, unit test, build of the image, and E2E test with a minimal Gfarm
+ci: lint unit
+	CI_GFARM=minimal test/ci/run.sh all
+
+# build the image, and test it with docker/dist of Gfarm (started in advance)
+test-e2e:
+	CI_GFARM=docker-dist test/ci/run.sh all

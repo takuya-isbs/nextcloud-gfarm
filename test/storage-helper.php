@@ -40,16 +40,6 @@ case 'mountpoint':
 	echo $s->mountpoint, "\n";
 	break;
 
-case 'construct':
-	// initialize the storage without mounting
-	try {
-		new Gfarm(storage_options($id, false));
-		echo "OK\n";
-	} catch (\Throwable $e) {
-		echo get_class($e), ': ', $e->getMessage(), "\n";
-	}
-	break;
-
 case 'mount':
 	$t0 = microtime(true);
 	try {
@@ -90,7 +80,7 @@ case 'password_in_log':
 	break;
 
 case 'guard':
-	// BUG-1: the storage must not be served when gfarm2fs is unmounted
+	// the storage must not be served when gfarm2fs is unmounted
 	$s = new Gfarm(storage_options($id, true));
 	$dh = $s->opendir('');
 	if (is_resource($dh)) {
@@ -124,22 +114,6 @@ case 'guard':
 case 'umount_static':
 	Gfarm::umount_static($log, $argv[3]);
 	echo "done\n";
-	break;
-
-case 'cleanup':
-	// run the background job MountpointsCleanup now
-	$job = \OC::$server->get(\OCA\Files_external_gfarm\Cron\MountpointsCleanup::class);
-	$m = new ReflectionMethod($job, 'run');
-	if (PHP_VERSION_ID < 80100) {
-		$m->setAccessible(true);
-	}
-	$m->invoke($job, null);
-	echo "done\n";
-	break;
-
-case 'visibility':
-	$bs = \OC::$server->get(\OCA\Files_External\Service\BackendService::class);
-	echo $bs->getAuthMechanism('gfarm_xoauth2_jwtagent')->getVisibility(), "\n";
 	break;
 
 default:

@@ -1,22 +1,21 @@
 #!/bin/bash
 #
-# Static checks for shell scripts (syntax check and shellcheck).
-# PHP syntax is checked by .github/workflows/lint.yml (php -l on
-# several PHP versions).
+# Static checks for shell scripts (syntax check and shellcheck), and
+# consistency of the test IDs.
+# The tools run in containers.  PHP syntax is checked by "make unit".
 #
 # usage: test/lint.sh
 #
 # environment variables:
-#   SHELLCHECK: shellcheck command
-#     (default: shellcheck if installed, otherwise the
-#      koalaman/shellcheck Docker image)
 #   SHELLCHECK_SEVERITY: minimum severity to report (default: warning)
+#   CONTAINER_ENGINE: see test/container-run.sh
 
 set -eu
 
 cd "$(dirname "$0")/.."
 
-SHELLCHECK_IMAGE=koalaman/shellcheck:v0.12.0
+SHELL_IMAGE=docker.io/library/debian:trixie-slim
+SHELLCHECK_IMAGE=docker.io/koalaman/shellcheck:v0.12.0
 SHELLCHECK_SEVERITY=${SHELLCHECK_SEVERITY:-warning}
 
 # shell scripts: *.sh and files with a sh/bash shebang (no symlinks)
@@ -37,24 +36,29 @@ echo "shell scripts: ${#FILES[@]}"
 status=0
 
 echo "### syntax check (bash -n / sh -n)"
-for f in "${FILES[@]}"; do
-    if head -n 1 "$f" | grep -qE '^#! ?/bin/sh'; then
-        sh -n "$f" || { echo "FAIL: $f"; status=1; }
-    else
-        bash -n "$f" || { echo "FAIL: $f"; status=1; }
-    fi
-done
+# shellcheck disable=SC2016  # expanded in the container
+test/container-run.sh "$SHELL_IMAGE" bash -c '
+    status=0
+    for f; do
+        sh=bash
+        head -n 1 "$f" | grep -qE "^#! ?/bin/sh" && sh=sh
+        $sh -n "$f" || { echo "FAIL: $f"; status=1; }
+    done
+    exit $status' bash "${FILES[@]}" || status=1
 
 echo "### shellcheck (severity: ${SHELLCHECK_SEVERITY})"
-if [ -n "${SHELLCHECK:-}" ]; then
-    read -r -a SC <<< "$SHELLCHECK"
-elif command -v shellcheck > /dev/null 2>&1; then
-    SC=(shellcheck)
+test/container-run.sh "$SHELLCHECK_IMAGE" shellcheck \
+    -S "$SHELLCHECK_SEVERITY" -f gcc "${FILES[@]}" || status=1
+
+echo "### test IDs (the tests and DEVELOPMENT.md)"
+TEST_ID='(E2E|UNIT)-[A-Z0-9]+-[0-9]{3}'
+if diff <(grep -ohE "$TEST_ID" test/regression.sh test/unit/*-test.* | sort -u) \
+        <(grep -E '^- `' DEVELOPMENT.md | grep -oE "$TEST_ID" | sort); then
+    echo "OK"
 else
-    SC=(docker run --rm -v "$PWD:/mnt:ro" -w /mnt "$SHELLCHECK_IMAGE")
+    echo "FAIL: only in the tests (<) or DEVELOPMENT.md (>)"
+    status=1
 fi
-"${SC[@]}" --version | grep '^version:'
-"${SC[@]}" -S "$SHELLCHECK_SEVERITY" -f gcc "${FILES[@]}" || status=1
 
 if [ $status -eq 0 ]; then
     echo "### result: OK"

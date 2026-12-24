@@ -1,0 +1,101 @@
+# Containers for the E2E test (test/ci/run.sh).  Not for production.
+# This is independent of docker-compose.yml for users, except that the image
+# is built with it.  One of the following files is added:
+# - docker-compose.minimal.yml: Gfarm in a container
+# - docker-compose.docker-dist.yml: docker/dist of Gfarm
+services:
+  nextcloud:
+    image: ${CI_IMAGE:?CI_IMAGE}
+    pull_policy: never
+    hostname: nextcloud
+    init: true
+    ports:
+      - 127.0.0.1:${HTTP_PORT:?HTTP_PORT}:80
+    environment:
+      SERVER_NAME: localhost
+      PROTOCOL: http
+      HTTP_PORT: ${HTTP_PORT}
+      HTTPS_PORT: 443
+      TZ: UTC
+      REDIS_HOST: redis
+      NEXTCLOUD_UPDATE: 1
+      PHP_MEMORY_LIMIT: 1500M
+      PHP_UPLOAD_LIMIT: 0
+      NEXTCLOUD_GFARM_UPLOAD_LIMIT: 0
+      NEXTCLOUD_GFARM_DEBUG: 0
+      NEXTCLOUD_GFARM_DEBUG_SLEEP: 0
+      # must be defined, and not used (nextcloud/config.sh)
+      GFARM_USER: ""
+      GFARM_DATA_PATH: ""
+      GFARM_BACKUP_PATH: ""
+      XOAUTH2_USER_CLAIM: ""
+      IMPORT_CA_FROM_TLS_CERTIFICATES_DIR: 0
+      TRUSTED_PROXIES: ""
+      OVERWRITEHOST: ""
+      OVERWRITEPROTOCOL: ""
+      KEYCLOAK_URL: ""
+      OIDC_LOGIN_URL: ""
+      OIDC_LOGIN_DEFAULT_QUOTA: ""
+      # no background jobs which access Gfarm during the test
+      GFARM_CHECK_ONLINE_TIME: ""
+      NEXTCLOUD_BACKUP_TIME: ""
+      NEXTCLOUD_FILES_SCAN_TIME: ""
+    volumes:
+      - nextcloud:/var/www/html
+      - gsi_proxy:/gsi_proxy
+      - log:/var/log
+      - data:/netcloud_data
+      - ${CI_OUT_DIR:?CI_OUT_DIR}/gfarm_conf:/gfarm_conf:ro
+      - ${CI_OUT_DIR}/certs:/etc/pki/tls/certs/gfarm:ro
+      # no background jobs (cron.php) during the test
+      - ./crontab.tmpl:/nc-gfarm/crontab.tmpl:ro
+    depends_on:
+      - mariadb
+      - redis
+    # for FUSE
+    security_opt:
+      - apparmor:unconfined
+    cap_add:
+      - SYS_ADMIN
+    devices:
+      - /dev/fuse:/dev/fuse
+    secrets:
+      - nextcloud_admin_password
+      - db_password
+    networks:
+      - default
+      - backend
+
+  mariadb:
+    image: mariadb:11.4
+    environment:
+      MYSQL_DATABASE: nextcloud
+      MYSQL_USER: nextcloud
+      MYSQL_PASSWORD_FILE: /run/secrets/db_password
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/db_password
+    command: --transaction-isolation=READ-COMMITTED --binlog-format=ROW
+    secrets:
+      - db_password
+    networks:
+      - backend
+
+  redis:
+    image: redis:alpine
+    networks:
+      - backend
+
+secrets:
+  nextcloud_admin_password:
+    file: ${CI_SECRETS_DIR:?CI_SECRETS_DIR}/nextcloud_admin_password
+  db_password:
+    file: ${CI_SECRETS_DIR}/db_password
+
+volumes:
+  nextcloud:
+  gsi_proxy:
+  log:
+  data:
+
+networks:
+  backend:
+    internal: true
