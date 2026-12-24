@@ -37,7 +37,7 @@ Not released yet.
   nextcloud.log does not contain the password
 - regression test on GitHub Actions with a minimal Gfarm file system,
   and with docker/dist of Gfarm for XOAUTH2+jwt-agent (test/ci/run.sh,
-  `make ci` and `make test-e2e`)
+  `make ci` and `make test-e2e`), on amd64 and arm64
 - regression test: test file operations through Nextcloud, recovery from
   failures, and a storage with a wrong password.  Cases which are tested by
   the unit test were removed

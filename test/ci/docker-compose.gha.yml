@@ -1,10 +1,11 @@
 # Added on GitHub Actions to "run.sh build" with CI_COMPOSE_EXTRA: cache the
 # image layers in the GitHub Actions cache.  Requires
 # docker/setup-buildx-action and crazy-max/ghaction-github-runtime.
+# CI_CACHE_ARCH separates the cache of each architecture.
 services:
   nextcloud:
     build:
       cache_from:
-        - type=gha,scope=nextcloud
+        - type=gha,scope=nextcloud-${CI_CACHE_ARCH:?CI_CACHE_ARCH}
       cache_to:
-        - type=gha,scope=nextcloud,mode=max
+        - type=gha,scope=nextcloud-${CI_CACHE_ARCH:?CI_CACHE_ARCH},mode=max

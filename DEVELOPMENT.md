@@ -54,7 +54,8 @@ starts Nextcloud-Gfarm, creates a test user and a Gfarm storage, runs
 
 - Result: `test/ci/work/result.txt` (`minimal`) or
   `test/ci/work/docker-dist/result.txt` (`docker-dist`).  It contains the
-  source revision, the image ID and the result of each test.
+  source revision, the architecture, the image ID and the result of each
+  test.
 - Skipped tests: the tests only for XOAUTH2+jwt-agent are skipped with
   `minimal`.  With `docker-dist`, the test fails if any test is skipped.
 - Isolation: the docker compose projects are `nc-ci` and `nc-ci-dist`, and
@@ -321,14 +322,15 @@ They run on push to any branch, on pull requests, and manually.
     write the comment `equivalent to <command>` in the workflow.
   - When changing a procedure, also change the workflow, and vice versa.
 - `.github/workflows/lint.yml`: `make lint` and `make unit`.
-- `.github/workflows/regression.yml`:
+- `.github/workflows/regression.yml` calls `regression-arch.yml` for each of
+  amd64 and arm64, which do not wait for each other:
   1. Build the image once (`test/ci/run.sh build` and `save`).  The
-     source revision, the image ID and the build arguments are recorded
-     in `image-info.json`.
+     source revision, the image ID, the architecture and the build
+     arguments are recorded in `image-info.json`.
   2. Verify and test the same image with `minimal` and `docker-dist`
      (`test/ci/run.sh load`, and `up` and `test` with `CI_BUILD=0`).  The
-     results are saved as the artifacts `result-minimal` and
-     `result-docker-dist`.
+     results are saved as the artifacts `result-minimal-<arch>` and
+     `result-docker-dist-<arch>`.
 
 ## Use the Gfarm docker/dev environment
 

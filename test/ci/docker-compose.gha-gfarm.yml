@@ -4,6 +4,6 @@ services:
   gfarm:
     build:
       cache_from:
-        - type=gha,scope=gfarm
+        - type=gha,scope=gfarm-${CI_CACHE_ARCH:?CI_CACHE_ARCH}
       cache_to:
-        - type=gha,scope=gfarm,mode=max
+        - type=gha,scope=gfarm-${CI_CACHE_ARCH:?CI_CACHE_ARCH},mode=max

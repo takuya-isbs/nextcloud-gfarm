@@ -2,13 +2,13 @@
 #
 # Build the image of Nextcloud-Gfarm, and run the regression test
 # (test/regression.sh) with a Gfarm file system in Docker.  Used by GitHub
-# Actions (.github/workflows/regression.yml), and can also be run locally.
+# Actions (.github/workflows/regression-arch.yml), and can also be run locally.
 #
 # usage: test/ci/run.sh [build|save|load|up|test|logs|down|all]
 #                                                    (default: all)
 #   build: build the image of Nextcloud-Gfarm
-#   save:  save the image and its information (source revision, image ID
-#          and build arguments) to CI_IMAGE_DIR
+#   save:  save the image and its information (source revision, image ID,
+#          architecture and build arguments) to CI_IMAGE_DIR
 #   load:  load the image saved by "save", and verify it
 #   up:    start the containers, and create the test user and the Gfarm
 #          storage.  The image is built unless CI_BUILD=0
@@ -134,6 +134,7 @@ revision() {
 	echo "$rev"
 }
 image_id() { docker image inspect -f '{{.Id}}' "$CI_IMAGE"; }
+image_arch() { docker image inspect -f '{{.Architecture}}' "$CI_IMAGE"; }
 image_revision() {
 	docker image inspect -f "{{index .Config.Labels \"$REVISION_LABEL\"}}" "$CI_IMAGE"
 }
@@ -205,16 +206,17 @@ save() {
 	dc_build config --format json | python3 -c '
 import json, sys
 args = json.load(sys.stdin)["services"]["nextcloud"]["build"]["args"]
-image, image_id, revision, sha256 = sys.argv[1:]
+image, image_id, arch, revision, sha256 = sys.argv[1:]
 json.dump({
     "image": image,
     "image_id": image_id,
+    "architecture": arch,
     "revision": revision,
     "archive_sha256": sha256,
     "build_args": {k: v for k, v in sorted(args.items())
                    if not k.endswith("_proxy")},
 }, sys.stdout, indent=2)
-print()' "$CI_IMAGE" "$(image_id)" "$(image_revision)" \
+print()' "$CI_IMAGE" "$(image_id)" "$(image_arch)" "$(image_revision)" \
 		"$(sha256sum < "$IMAGE_ARCHIVE" | cut -d ' ' -f 1)" > "$IMAGE_INFO"
 	cat "$IMAGE_INFO"
 	ls -lh "$IMAGE_ARCHIVE"
@@ -307,6 +309,7 @@ run_test() {
 	{
 		echo "gfarm: $CI_GFARM"
 		echo "revision: $(image_revision)"
+		echo "architecture: $(image_arch)"
 		echo "image: $CI_IMAGE $(docker inspect -f '{{.Image}}' "$CONTAINER")"
 	} > "$RESULT_FILE"
 	NC_CONTAINER=$CONTAINER NC_URL=http://127.0.0.1:$CI_HTTP_PORT \

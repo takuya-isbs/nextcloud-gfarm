@@ -1,7 +1,7 @@
 #!/bin/bash
 #
 # Allow mounting gfarm2fs in containers on the runner of GitHub Actions
-# (used by .github/workflows/regression.yml)
+# (used by .github/workflows/regression-arch.yml)
 
 set -eu
 

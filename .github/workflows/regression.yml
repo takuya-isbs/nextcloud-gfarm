@@ -1,16 +1,8 @@
 name: regression
 
-# Build the image once, and run the regression test (test/regression.sh)
-# of the same image with two Gfarm file systems.  See test/ci/run.sh.
-# - minimal: gfmd + gfsd + PostgreSQL in a container, shared key
-# - docker/dist of the Gfarm source tree: jwt-server and Keycloak,
-#   XOAUTH2+jwt-agent
-# The image is not published.
-#
-# The commands are the same as the procedures in DEVELOPMENT.md.  Where they
-# are different to use the cache or to run in parallel, the comment
-# "equivalent to" shows the command of the procedure.  When changing one of
-# them, also change the other.
+# Build and test the image on amd64 and arm64, without emulation.
+# The jobs of each architecture are in regression-arch.yml, so that they do
+# not wait for the build on the other architecture.
 
 on:
   push:
@@ -25,164 +17,18 @@ concurrency:
   group: regression-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  IMAGE_ARTIFACT: nextcloud-gfarm-image
-
 jobs:
-  # The jobs "image" and "regression" are equivalent to
-  # "CI_GFARM=minimal test/ci/run.sh all" of "make ci".  They are divided
-  # to test the same image in the parallel jobs.
-  image:
-    name: build the image
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v7
-      # cache the image layers in the GitHub Actions cache
-      - uses: docker/setup-buildx-action@v4
-      - uses: crazy-max/ghaction-github-runtime@v4
-      - name: build
-        env:
-          CI_COMPOSE_EXTRA: test/ci/docker-compose.gha.yml
-        run: test/ci/run.sh build
-      - name: save
-        run: |
-          test/ci/run.sh save
-          { echo '```json'; cat test/ci/work/image/image-info.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v7
-        with:
-          name: ${{ env.IMAGE_ARTIFACT }}
-          path: test/ci/work/image/
-          if-no-files-found: error
-          compression-level: 0
-          retention-days: 3
-
   regression:
-    name: regression test (shared key)
-    needs: image
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    env:
-      CI_BUILD: 0
-      CI_COMPOSE_EXTRA: test/ci/docker-compose.gha-gfarm.yml
-    steps:
-      - uses: actions/checkout@v7
-      - name: FUSE and AppArmor
-        run: test/ci/gha-setup-fuse.sh
-      - uses: docker/setup-buildx-action@v4
-      - uses: crazy-max/ghaction-github-runtime@v4
-      - uses: actions/download-artifact@v7
-        with:
-          name: ${{ env.IMAGE_ARTIFACT }}
-          path: test/ci/work/image
-      - name: load the image
-        run: test/ci/run.sh load
-      - name: start
-        run: test/ci/run.sh up
-      - name: regression test
-        run: test/ci/run.sh test
-      - name: logs
-        if: failure()
-        run: |
-          test/ci/run.sh logs
-          echo "### AppArmor denials"
-          sudo journalctl -k --no-pager 2> /dev/null | grep 'apparmor="DENIED"' | tail -10 || :
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: result-minimal
-          path: test/ci/work/result.txt
-          if-no-files-found: ignore
-      - name: down
-        if: always()
-        run: test/ci/run.sh down
-
-  # equivalent to "Prepare docker/dist" and "make test-e2e"
-  docker-dist:
-    name: regression test (docker/dist, XOAUTH2+jwt-agent)
-    needs: image
-    runs-on: ubuntu-latest
-    timeout-minutes: 120
-    env:
-      CI_GFARM: docker-dist
-      CI_BUILD: 0
-    defaults:
-      run:
-        working-directory: gfarm/nextcloud-gfarm
-    steps:
-      - name: checkout Gfarm
-        uses: actions/checkout@v7
-        with:
-          repository: oss-tsukuba/gfarm
-          path: gfarm
-      - uses: actions/checkout@v7
-        with:
-          path: gfarm/nextcloud-gfarm
-      - name: FUSE and AppArmor
-        run: test/ci/gha-setup-fuse.sh
-      - name: user to build docker/dist
-        id: user
-        run: |
-          echo "name=$(id -un)" >> "$GITHUB_OUTPUT"
-          echo "uid=$(id -u)" >> "$GITHUB_OUTPUT"
-      - uses: docker/setup-buildx-action@v4
-      # equivalent to the following commands, with the GitHub Actions cache
-      # for each image:
-      #   docker compose build --build-arg UID=$(id -u) c1
-      #   docker compose build    (in jwt-server, by make init-jwt-server1)
-      - name: build the images of docker/dist
-        uses: docker/bake-action@v7
-        env:
-          BUILD_USER: ${{ steps.user.outputs.name }}
-          BUILD_UID: ${{ steps.user.outputs.uid }}
-        with:
-          source: gfarm
-          files: docker/dist/docker-bake.hcl
-          targets: gfarm
-          load: true
-          set: |
-            minica.cache-from=type=gha,scope=docker-dist-minica
-            minica.cache-to=type=gha,mode=max,scope=docker-dist-minica
-            gfarm-ubuntu.cache-from=type=gha,scope=docker-dist-gfarm-ubuntu
-            gfarm-ubuntu.cache-to=type=gha,mode=max,scope=docker-dist-gfarm-ubuntu
-            jwt-server-back.cache-from=type=gha,scope=docker-dist-jwt-server-back
-            jwt-server-back.cache-to=type=gha,mode=max,scope=docker-dist-jwt-server-back
-            setup-keycloak.cache-from=type=gha,scope=docker-dist-setup-keycloak
-            setup-keycloak.cache-to=type=gha,mode=max,scope=docker-dist-setup-keycloak
-      - name: start Gfarm of docker/dist
-        working-directory: gfarm/docker/dist
-        run: |
-          # equivalent to "sh ./minica.sh" (the image was built above)
-          MINICA_SKIP_BUILD=1 sh ./minica.sh
-          # equivalent to "docker compose up -d" (the image was built above)
-          docker compose up -d --no-build
-          docker exec -u "$USER" -w "/home/$USER/gfarm/docker/dist" gfarm-c1 \
-            sh ./all.sh
-      - name: start jwt-server and Keycloak of docker/dist
-        working-directory: gfarm/docker/dist/jwt-server
-        run: |
-          timeout 10m make init-jwt-server1
-          docker compose up -d jwt-server-front
-      - uses: actions/download-artifact@v7
-        with:
-          name: ${{ env.IMAGE_ARTIFACT }}
-          path: gfarm/nextcloud-gfarm/test/ci/work/image
-      - name: load the image
-        run: test/ci/run.sh load
-      - name: start
-        run: test/ci/run.sh up
-      - name: regression test
-        run: test/ci/run.sh test
-      - name: logs
-        if: failure()
-        run: |
-          test/ci/run.sh logs
-          docker compose -f ../docker/dist/docker-compose.yaml logs --no-color --tail 100 || :
-          docker compose -f ../docker/dist/jwt-server/docker-compose.yaml logs --no-color --tail 100 || :
-          docker exec gfarm-c1 journalctl -b -n 200 --no-pager || :
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: result-docker-dist
-          path: gfarm/nextcloud-gfarm/test/ci/work/docker-dist/result.txt
-          if-no-files-found: ignore
+    name: ${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-26.04-arm
+    uses: ./.github/workflows/regression-arch.yml
+    with:
+      arch: ${{ matrix.arch }}
+      runner: ${{ matrix.runner }}
