@@ -312,7 +312,7 @@ starts Nextcloud-Gfarm, creates a test user and a Gfarm storage, runs
 
 ## GitHub Actions
 
-They run on push to master, on pull requests, and manually.
+They run on push to any branch, on pull requests, and manually.
 
 - Commands: the same as the procedures in this document.
   - Where a workflow uses another command for the cache or parallel jobs,
