@@ -28,7 +28,7 @@ Not released yet.
 ### Updated feature
 
 - static checks (test/lint.sh): bash -n / sh -n and shellcheck for
-  shell scripts, and php -l on PHP 8.0 to 8.5, run by GitHub Actions
+  shell scripts, and php -l on PHP 8.0 and 8.5, run by GitHub Actions
   on push and pull requests
 - fix shellcheck errors and warnings in shell scripts
 - unit test of the Gfarm external storage and gfarm-mount (`make unit`).

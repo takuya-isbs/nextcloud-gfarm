@@ -28,11 +28,13 @@ Run these commands in the top directory of the source tree:
 ### Static checks and unit test
 
 - `make lint` runs `test/lint.sh`: `bash -n`/`sh -n`, shellcheck (severity:
-  warning, see `.shellcheckrc`), and consistency of the test IDs.
+  warning, see `.shellcheckrc`), and consistency of the test IDs and the
+  minimum PHP version.
   `SHELLCHECK_SEVERITY=style make lint` shows more suggestions.
-- `make unit` runs `php -l` and `test/unit/` in the official PHP image.
-  `make unit PHP_VERSION=8.0` uses another version.  The image of
-  Nextcloud-Gfarm is not required.
+- `make unit` runs `php -l` and `test/unit/` in the official PHP images of
+  the oldest and newest versions in `test/unit/php-versions.env`.
+  `make unit PHP_VERSION=8.3` uses only the specified version.  The image
+  of Nextcloud-Gfarm is not required.
 
 ### Regression test with Gfarm in Docker
 
@@ -318,8 +320,7 @@ They run on push to any branch, on pull requests, and manually.
   - Where a workflow uses another command for the cache or parallel jobs,
     write the comment `equivalent to <command>` in the workflow.
   - When changing a procedure, also change the workflow, and vice versa.
-- `.github/workflows/lint.yml`: `make lint`, and `make unit` on PHP 8.0 to
-  8.5.
+- `.github/workflows/lint.yml`: `make lint` and `make unit`.
 - `.github/workflows/regression.yml`:
   1. Build the image once (`test/ci/run.sh build` and `save`).  The
      source revision, the image ID and the build arguments are recorded
@@ -356,6 +357,8 @@ no_proxy.
 - update `template-common.env`:`NEXTCLOUD_VERSION`
 - update
   `nextcloud/app-gfarm/html/custom_apps/files_external_gfarm/appinfo/info.xml`:`max-version`
+- update `test/unit/php-versions.env`:`PHP_VERSION_MAX` to the PHP version of
+  the new image (`docker run --rm nextcloud:<VERSION> php -v`)
 - follow the [Upgrade to a newer
   Nextcloud](doc/operation.md#upgrade-to-a-newer-nextcloud) section
 - test Nextcloud-Gfarm

@@ -307,10 +307,15 @@ version:
 lint:
 	test/lint.sh
 
-PHP_VERSION ?= 8.5
+include test/unit/php-versions.env
+PHP_VERSION ?= $(PHP_VERSION_MIN) $(PHP_VERSION_MAX)
+# run all the versions in parallel, even if one of them fails
 unit:
+	@$(MAKE) --no-print-directory -k -j -O $(addprefix unit@,$(PHP_VERSION))
+
+unit@%:
 	CONTAINER_OPTS="--init -e UNIT_TEST_CONTAINER=1" \
-		test/container-run.sh docker.io/library/php:$(PHP_VERSION)-cli test/unit/container.sh
+		test/container-run.sh docker.io/library/php:$*-cli test/unit/container.sh
 
 # lint, unit test, build of the image, and E2E test with a minimal Gfarm
 ci: lint unit

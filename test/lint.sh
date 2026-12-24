@@ -1,7 +1,7 @@
 #!/bin/bash
 #
 # Static checks for shell scripts (syntax check and shellcheck), and
-# consistency of the test IDs.
+# consistency of the test IDs and the minimum PHP version.
 # The tools run in containers.  PHP syntax is checked by "make unit".
 #
 # usage: test/lint.sh
@@ -57,6 +57,16 @@ if diff <(grep -ohE "$TEST_ID" test/regression.sh test/unit/*-test.* | sort -u) 
     echo "OK"
 else
     echo "FAIL: only in the tests (<) or DEVELOPMENT.md (>)"
+    status=1
+fi
+
+echo "### minimum PHP version (info.xml and test/unit/php-versions.env)"
+INFO_XML=nextcloud/app-gfarm/html/custom_apps/files_external_gfarm/appinfo/info.xml
+if diff <(sed -n 's/.*<php min-version="\([^"]*\)".*/\1/p' "$INFO_XML") \
+        <(sed -n 's/^PHP_VERSION_MIN=//p' test/unit/php-versions.env); then
+    echo "OK"
+else
+    echo "FAIL: only in info.xml (<) or php-versions.env (>)"
     status=1
 fi
 
