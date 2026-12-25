@@ -299,7 +299,7 @@ cron-force:
 version:
 	@$(EXEC) cat /nc-gfarm/version.txt
 
-### tests for developers (see DEVELOPMENT.md)
+### tests for developers (see doc/development.md)
 
 .PHONY: lint unit ci test-e2e
 

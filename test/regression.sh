@@ -67,7 +67,7 @@ occ() { docker exec -u www-data "$NC_CONTAINER" php /var/www/html/occ "$@"; }
 helper() { docker exec -u www-data "$@"; }
 
 # Each test has an ID: E2E-<CATEGORY>-<NNN>.  The IDs are listed in
-# DEVELOPMENT.md, and test/lint.sh checks the consistency.
+# doc/development.md, and test/lint.sh checks the consistency.
 result() {  # result <PASS|FAIL|SKIP> <ID...> <description>
 	RESULT_IDS+=" $2"
 	echo "  $1: $2 $3"

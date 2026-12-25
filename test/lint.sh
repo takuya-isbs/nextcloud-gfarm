@@ -50,13 +50,13 @@ echo "### shellcheck (severity: ${SHELLCHECK_SEVERITY})"
 test/container-run.sh "$SHELLCHECK_IMAGE" shellcheck \
     -S "$SHELLCHECK_SEVERITY" -f gcc "${FILES[@]}" || status=1
 
-echo "### test IDs (the tests and DEVELOPMENT.md)"
+echo "### test IDs (the tests and doc/development.md)"
 TEST_ID='(E2E|UNIT)-[A-Z0-9]+-[0-9]{3}'
 if diff <(grep -ohE "$TEST_ID" test/regression.sh test/unit/*-test.* | sort -u) \
-        <(grep -E '^- `' DEVELOPMENT.md | grep -oE "$TEST_ID" | sort); then
+        <(grep -E '^- `' doc/development.md | grep -oE "$TEST_ID" | sort); then
     echo "OK"
 else
-    echo "FAIL: only in the tests (<) or DEVELOPMENT.md (>)"
+    echo "FAIL: only in the tests (<) or doc/development.md (>)"
     status=1
 fi
 

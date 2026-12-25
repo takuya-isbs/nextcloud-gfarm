@@ -8,7 +8,7 @@ name: regression-arch
 #   XOAUTH2+jwt-agent
 # The image is not published.
 #
-# The commands are the same as the procedures in DEVELOPMENT.md.  Where they
+# The commands are the same as the procedures in doc/development.md.  Where they
 # are different to use the cache or to run in parallel, the comment
 # "equivalent to" shows the command of the procedure.  When changing one of
 # them, also change the other.

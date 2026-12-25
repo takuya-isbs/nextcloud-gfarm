@@ -31,7 +31,7 @@
 #                  Gfarm shared key
 #     docker-dist: docker/dist of the Gfarm source tree, which has been
 #                  started in advance, XOAUTH2+jwt-agent.
-#                  See DEVELOPMENT.md
+#                  See doc/development.md
 #   CI_IMAGE: image name (default: nextcloud-gfarm:ci)
 #   CI_BUILD=0: "up" does not build the image, and uses the existing one,
 #     which must have been built from the current revision
