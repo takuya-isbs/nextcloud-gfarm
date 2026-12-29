@@ -98,7 +98,7 @@ starts Nextcloud-Gfarm, creates a test user and a Gfarm storage, runs
 
 - Use a test environment (not a production environment): the test
   unmounts and mounts the storage several times, creates and deletes
-  test storages and files, temporarily replaces gfstatus and gfsched in
+  test storages and files, temporarily replaces gfsched and jwt-agent-core in
   the container, kills gfarm2fs, and restarts the container
   (`INTRUSIVE=0` to skip the last three).
 - Prepare a Nextcloud test user who has a Gfarm external storage that

@@ -23,7 +23,7 @@
 #   RESULT_FILE: append the result of each test to the file
 #
 # INTRUSIVE=1 (default) runs the tests that temporarily replace commands in
-# the container (gfstatus, gfsched), which are restored on exit, and those
+# the container (gfsched, jwt-agent-core), which are restored on exit, and those
 # that kill gfarm2fs and restart the container.
 # The test storage is unmounted and mounted again several times.
 # Do not run this on a production environment.

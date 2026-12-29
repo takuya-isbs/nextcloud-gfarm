@@ -33,6 +33,11 @@ or
 make reborn-withlog
 ```
 
+WARNING: `make reborn` (and `make reborn-withlog` and `make down`) also runs
+`docker system prune -f`, which removes all stopped containers, unused networks,
+dangling images and the build cache on the host, including those of other
+projects.
+
 ## Update containers
 
 Run `make reborn` after any of the following:
