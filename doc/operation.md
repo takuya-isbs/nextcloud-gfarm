@@ -169,7 +169,9 @@ Two types of backup are available:
 - GFARM-BACKUP (backup to files on the Gfarm file system)
   - It is available only when NEXTCLOUD_GFARM_USE_GFARM_FOR_DATADIR=1.
   - It runs periodically and automatically.
-  - It backs up the data, the database and the Nextcloud files.
+  - It backs up the database, the Nextcloud system files and the version file.
+  - It does not back up `data/` on Gfarm; protect the Gfarm data directory
+    separately.
   - It does not back up the certificates, /var/log of the nextcloud container,
     or other logs.
   - It does not back up `config.env` or `secrets/*`.
