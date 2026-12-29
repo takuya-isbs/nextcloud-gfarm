@@ -48,8 +48,6 @@ namespace OCP\AppFramework\Utility {
 namespace OCP\BackgroundJob {
 	interface IJob { public const TIME_INSENSITIVE = 0; }
 	class TimedJob implements IJob {
-		public $config;
-		public $enable_debug;
 		public function __construct($time) {}
 		public function setInterval($s) {}
 		public function setTimeSensitivity($s) {}

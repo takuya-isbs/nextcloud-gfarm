@@ -4,10 +4,10 @@
 declare(strict_types=1);
 
 require __DIR__ . '/stubs.php';
-error_reporting(E_ALL & ~E_DEPRECATED);
+error_reporting(E_ALL);
 set_error_handler(function ($no, $msg, $file, $line) {
 	if ((error_reporting() & $no) === 0) {
-		return true;  // suppressed by "@" or deprecated
+		return true;  // suppressed by "@"
 	}
 	throw new ErrorException($msg, 0, $no, $file, $line);
 });

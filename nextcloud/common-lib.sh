@@ -58,7 +58,7 @@ umount_gfarm2fs()
 
 gfarm2fs_is_mounted()
 {
-    ${SUDO_USER} df "${DATA_DIR}" | egrep -q '^gfarm2fs\s'
+    ${SUDO_USER} df "${DATA_DIR}" | grep -Eq '^gfarm2fs\s'
 }
 
 retry_command()

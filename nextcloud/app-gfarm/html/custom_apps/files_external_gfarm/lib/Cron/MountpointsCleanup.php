@@ -16,6 +16,8 @@ use OCA\Files_external_gfarm\Storage;
 
 // clean unused mountpoints
 class MountpointsCleanup extends TimedJob {
+	private $config;
+	private $enable_debug = false;
 
 	public function __construct(ITimeFactory $time) {
 		parent::__construct($time);
