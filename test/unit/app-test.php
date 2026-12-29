@@ -529,7 +529,10 @@ test('UNIT-MOUNT-002', 'arguments of gfarm-mount are escaped', function () {
 test('UNIT-MOUNT-003', 'unmounted directory is not served', function () {
 	$s = storage(SHARED, ['mount' => true]);
 	$methods = ['opendir' => [''], 'getMetaData' => [''], 'fopen' => ['a', 'r'], 'mkdir' => ['a'],
-		'touch' => ['a'], 'file_exists' => [''], 'is_dir' => [''], 'stat' => ['']];
+		'touch' => ['a'], 'file_exists' => [''], 'is_dir' => [''], 'stat' => [''],
+		'rmdir' => ['a'], 'is_file' => ['a'], 'filetype' => ['a'], 'filesize' => ['a'],
+		'filemtime' => ['a'], 'file_get_contents' => ['a'], 'file_put_contents' => ['a', 'x'],
+		'unlink' => ['a'], 'rename' => ['a', 'b'], 'copy' => ['a', 'b'], 'writeStream' => ['a', null]];
 	foreach ($methods as $m => $args) {
 		same(StorageNotAvailableException::class, thrown(fn () => $s->$m(...$args)), "$m not mounted");
 	}

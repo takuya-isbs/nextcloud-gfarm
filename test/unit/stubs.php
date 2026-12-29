@@ -38,6 +38,17 @@ namespace OC\Files\Storage {
 		public function file_exists($path): bool { return true; }
 		public function is_dir($path): bool { return true; }
 		public function stat($path): array|false { return ['parent']; }
+		public function rmdir($path): bool { return true; }
+		public function is_file($path): bool { return true; }
+		public function filetype($path): string|false { return 'file'; }
+		public function filesize($path): int|float|false { return 0; }
+		public function filemtime($path): int|false { return 0; }
+		public function file_get_contents($path): string|false { return 'parent'; }
+		public function file_put_contents($path, $data): int|float|false { return 0; }
+		public function unlink($path): bool { return true; }
+		public function rename($path1, $path2): bool { return true; }
+		public function copy($path1, $path2): bool { return true; }
+		public function writeStream($path, $stream, $size = null): int { return 0; }
 	}
 }
 

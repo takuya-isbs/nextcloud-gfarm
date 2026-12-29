@@ -15,6 +15,10 @@ Not released yet.
 
 ### Bug fix
 
+- Storage\Gfarm: also guard `rmdir`, `is_file`, `filetype`, `filesize`,
+  `filemtime`, `file_get_contents`, `file_put_contents`, `unlink`,
+  `rename`, `copy` and `writeStream` with `assertMounted()` so an
+  unmounted directory is not accessed (since 2.3.0)
 - MountpointsCleanup: detect `mount` command failures directly instead
   of masking them behind a pipeline, require a trailing `/` in
   `is_subdir()` so `/gf` does not match `/gfx`, guard `scandir()`

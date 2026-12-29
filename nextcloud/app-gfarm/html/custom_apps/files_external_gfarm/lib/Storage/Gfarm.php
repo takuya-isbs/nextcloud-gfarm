@@ -614,6 +614,61 @@ class Gfarm extends \OC\Files\Storage\Local {
 		$this->assertMounted();
 		return parent::stat($path);
 	}
+
+	public function rmdir($path): bool {
+		$this->assertMounted();
+		return parent::rmdir($path);
+	}
+
+	public function is_file($path): bool {
+		$this->assertMounted();
+		return parent::is_file($path);
+	}
+
+	public function filetype($path): string|false {
+		$this->assertMounted();
+		return parent::filetype($path);
+	}
+
+	public function filesize($path): int|float|false {
+		$this->assertMounted();
+		return parent::filesize($path);
+	}
+
+	public function filemtime($path): int|false {
+		$this->assertMounted();
+		return parent::filemtime($path);
+	}
+
+	public function file_get_contents($path): string|false {
+		$this->assertMounted();
+		return parent::file_get_contents($path);
+	}
+
+	public function file_put_contents($path, $data): int|float|false {
+		$this->assertMounted();
+		return parent::file_put_contents($path, $data);
+	}
+
+	public function unlink($path): bool {
+		$this->assertMounted();
+		return parent::unlink($path);
+	}
+
+	public function rename($path1, $path2): bool {
+		$this->assertMounted();
+		return parent::rename($path1, $path2);
+	}
+
+	public function copy($path1, $path2): bool {
+		$this->assertMounted();
+		return parent::copy($path1, $path2);
+	}
+
+	public function writeStream($path, $stream, $size = null): int {
+		$this->assertMounted();
+		return parent::writeStream($path, $stream, $size);
+	}
 }
 
 abstract class GfarmAuth {
