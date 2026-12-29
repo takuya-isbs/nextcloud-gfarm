@@ -153,7 +153,6 @@ Optional requirements in case of NEXTCLOUD_GFARM_USE_GFARM_FOR_DATADIR=1:
    - Copy the following files to the `/etc/nginx/certs` volume of the reverse
      proxy container:
      - ${SERVER_NAME}.key (SSL_KEY)
-     - ${SERVER_NAME}.csr (SSL_CSR)
      - ${SERVER_NAME}.crt (SSL_CERT)
 
      ```bash
@@ -194,7 +193,7 @@ Please refer to [Make your Nextcloud available from the
 internet](https://github.com/nextcloud/docker/blob/master/README.md#make-your-nextcloud-available-from-the-internet).
 
 `docker-compose.override.yml.https` is an example that sets up a
-reverse proxy (nginx-proxy) with a self-signed certificate.
+reverse proxy (official `nginx:stable` image) with a self-signed certificate.
 
 You can use another reverse proxy by writing your own
 `docker-compose.override.yml`.
