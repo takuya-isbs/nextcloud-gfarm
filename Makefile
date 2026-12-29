@@ -301,7 +301,7 @@ version:
 
 ### tests for developers (see doc/development.md)
 
-.PHONY: lint unit ci test-e2e
+.PHONY: lint unit ci test-e2e test-revproxy
 
 # lint and unit run in containers (docker or podman)
 lint:
@@ -324,3 +324,7 @@ ci: lint unit
 # build the image, and test it with docker/dist of Gfarm (started in advance)
 test-e2e:
 	CI_GFARM=docker-dist test/ci/run.sh all
+
+# test revproxy/templates/*.conf.template with official nginx:stable
+test-revproxy:
+	test/revproxy-e2e.sh
