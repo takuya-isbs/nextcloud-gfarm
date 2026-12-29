@@ -300,10 +300,14 @@ section "validation on save"
 
 BASE='"user":"dummy","password":"dummy"'
 declare -A CASES=(
-	["E2E-VALID-003|gfarm_xoauth2_jwtagent|jwt-server URL not allowed (XOAuth2JWTAgent)"]='"gfarm_dir":"/x","insecureconn":false,'"$BASE"',"url":"http://127.0.0.1:9"'
 	["E2E-VALID-001|$AUTH|relative Gfarm directory (Backend)"]='"gfarm_dir":"x","insecureconn":false,'"$BASE"
 	["E2E-VALID-002|$AUTH|username with a newline (AuthMechanism)"]='"gfarm_dir":"/x","insecureconn":false,"user":"alice\nbob www-data","password":"dummy"'
 )
+if [ "$AUTH" = gfarm_xoauth2_jwtagent ]; then
+	CASES["E2E-VALID-003|gfarm_xoauth2_jwtagent|jwt-server URL not allowed (XOAuth2JWTAgent)"]='"gfarm_dir":"/x","insecureconn":false,'"$BASE"',"url":"http://127.0.0.1:9"'
+else
+	skip E2E-VALID-003 "jwt-server URL validation (JWT authentication is not enabled)"
+fi
 for name in "${!CASES[@]}"; do
 	IFS='|' read -r id auth desc <<< "$name"
 	code=$(api POST /userstorages "{\"mountPoint\":\"/regression-test\",\"backend\":\"gfarm\",\"authMechanism\":\"$auth\",\"backendOptions\":{${CASES[$name]}}}")
