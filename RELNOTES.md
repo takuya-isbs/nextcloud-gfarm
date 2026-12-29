@@ -15,6 +15,10 @@ Not released yet.
 
 ### Bug fix
 
+- nextcloud/entrypoint0.sh: only back up the GSI proxy certificate
+  when GSI authentication is enabled and the file exists, and avoid
+  duplicating the XOAUTH2 block in `.gfarm2rc` on container restarts
+  (since 1.0.0)
 - Storage\Gfarm: fix `catch (Error)` namespace lookup so `\Error` is
   caught, avoid undefined array key warnings for missing `gfarm_dir`
   or `password`, join command output lines with newlines, write

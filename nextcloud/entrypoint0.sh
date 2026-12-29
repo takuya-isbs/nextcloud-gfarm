@@ -209,7 +209,9 @@ if [ ${NEXTCLOUD_GFARM_USE_GFARM_FOR_DATADIR} -eq 1 ]; then
     fi
 
     # backup GSI user proxy
-    copy0 "${GSI_USER_PROXY_FILE}" "${GSI_USER_PROXY_BACKUP}"
+    if [ ${USE_GSI} -eq 1 ] && [ -s "${GSI_USER_PROXY_FILE}" ]; then
+        copy0 "${GSI_USER_PROXY_FILE}" "${GSI_USER_PROXY_BACKUP}"
+    fi
 
     ${SUDO_USER} gfmkdir -p "${GFARM_DATA_PATH}"
     ${SUDO_USER} gfchmod 750 "${GFARM_DATA_PATH}"
@@ -227,7 +229,11 @@ if [ -n "${XOAUTH2_USER_CLAIM}" ]; then
 xoauth2_user_claim: ${XOAUTH2_USER_CLAIM}
 EOF
 
+    if [ -f "${GFARM2RC}" ]; then
+        sed -i '/^# BEGIN nextcloud-gfarm XOAUTH2$/,/^# END nextcloud-gfarm XOAUTH2$/d' "${GFARM2RC}"
+    fi
     cat <<EOF >> "${GFARM2RC}"
+# BEGIN nextcloud-gfarm XOAUTH2
 #log_level debug
 #log_auth_verbose enable
 
@@ -236,6 +242,7 @@ auth disable gsi *
 auth enable sasl *
 
 sasl_mechanisms XOAUTH2
+# END nextcloud-gfarm XOAUTH2
 EOF
     chown0 "${GFARM2RC}"
 fi
