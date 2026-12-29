@@ -19,33 +19,50 @@ TMP_SUFFIX=".tmp"
 # ${NEXTCLOUD_USER} only
 [ "$(whoami)" = "${NEXTCLOUD_USER}" ] || exit 1
 
-TMPDIR="$(mktemp --directory)"
-
-remove_tmpdir()
-{
-    rm -rf "${BACKUP_FLAG}"
-    rm -rf "${TMPDIR}"
-}
-
-reset_on_error()
-{
-    ${OCC} maintenance:mode --off
-    remove_tmpdir
-}
-
-trap reset_on_error ERR
-trap remove_tmpdir EXIT
-
 # exclusive use
 if ! mkdir "${BACKUP_FLAG}"; then
     WARN "another backup.sh is running"
     exit 1
 fi
 
+TMPDIR=""
+MAINT_OWNED=0
+p1=""
+p2=""
+p3=""
+
+wait_uploads()
+{
+    local p
+    for p in "$p1" "$p2" "$p3"; do
+        [ -n "$p" ] && wait "$p" || true
+    done
+}
+
+cleanup_exit()
+{
+    wait_uploads
+    if [ "${MAINT_OWNED}" -eq 1 ]; then
+        ${OCC} maintenance:mode --off || true
+        MAINT_OWNED=0
+    fi
+    [ -n "${TMPDIR}" ] && rm -rf "${TMPDIR}"
+    rm -rf "${BACKUP_FLAG}"
+}
+
+trap cleanup_exit EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+TMPDIR="$(mktemp --directory)"
+
 cd "${TMPDIR}"
 INFO "Backup is starting...."
 
-${OCC} maintenance:mode --on
+if ! maintenance_enabled; then
+    MAINT_OWNED=1
+    ${OCC} maintenance:mode --on
+fi
 
 rsync -rlpt --exclude="/data/" "${HTML_DIR}/" ./${SYSTEM_DIR_NAME}/
 
@@ -56,7 +73,10 @@ mysqldump --defaults-file="${MYSQL_CONF}" \
     -u ${MYSQL_USER} \
     ${MYSQL_DATABASE} > ${DB_FILE_NAME}
 
-${OCC} maintenance:mode --off
+if [ "${MAINT_OWNED}" -eq 1 ]; then
+    ${OCC} maintenance:mode --off
+    MAINT_OWNED=0
+fi
 
 INFO "Creating backup files...."
 tar cpf ${SYSTEM_ARCH} --use-compress-prog=${COMPRESS_PROG} ${SYSTEM_DIR_NAME}
@@ -121,8 +141,11 @@ p2=$!
 upload 0 "${VERSION_FILE_NAME}" &
 p3=$!
 wait $p1
+p1=""
 wait $p2
+p2=""
 wait $p3
+p3=""
 
 if [ ${KEEP_BACKUP_LOCAL} -eq 1 ]; then
     if [ ${DB_ARCH_USE_ENC} -eq 1 ]; then

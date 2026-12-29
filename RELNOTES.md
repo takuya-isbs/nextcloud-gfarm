@@ -15,6 +15,10 @@ Not released yet.
 
 ### Bug fix
 
+- nextcloud/backup.sh: acquire the backup lock before registering
+  cleanup traps so a second invocation cannot remove the running
+  backup's lock or disable maintenance mode, and wait for background
+  uploads before deleting `TMPDIR` (since 1.0.0)
 - nextcloud/entrypoint0.sh: only back up the GSI proxy certificate
   when GSI authentication is enabled and the file exists, and avoid
   duplicating the XOAUTH2 block in `.gfarm2rc` on container restarts
