@@ -13,6 +13,9 @@ Not released yet.
 
 ### Bug fix
 
+- nextcloud/restore.sh: define `GF_SCHEME` when
+  `NEXTCLOUD_BACKUP_USE_GFCP=1`; restore failed with an unbound
+  variable error under `set -u` (since 1.0.0)
 - volume-restore.sh: stop when a target directory (e.g. `secrets`)
   already exists instead of overwriting it (since 2.2.1)
 - Makefile: pass the destination file to `cp config.env` in

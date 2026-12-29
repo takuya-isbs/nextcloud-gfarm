@@ -37,8 +37,10 @@ cd ${TMPDIR}
 INFO "Restore is starting...."
 
 USE_GFCP=0
+GF_SCHEME=""
 if [ ${NEXTCLOUD_BACKUP_USE_GFCP} -eq 1 ] && type gfcp > /dev/null; then
     USE_GFCP=1
+    GF_SCHEME="gfarm:"
 fi
 
 dec()
