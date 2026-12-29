@@ -128,14 +128,14 @@ class Gfarm extends \OC\Files\Storage\Local {
 			//syslog(LOG_DEBUG, "!!!DANGER: Must be commented out!!! __construct: arguments: " . print_r($arguments, true));
 		}
 
-		if (! self::is_valid_param($arguments['gfarm_dir'])) {
+		if (! self::is_valid_param($arguments['gfarm_dir'] ?? null)) {
 			throw $this->invalid_arg_exception('no Gfarm directory');
 		}
 		// SEC-2 (SEE ALSO: Backend\Gfarm::is_valid_gfarm_dir())
 		if (! BackendGfarm::is_valid_gfarm_dir($arguments['gfarm_dir'])) {
 			throw $this->invalid_arg_exception('Gfarm directory must be an absolute path without "," or "\\"');
 		}
-		if (! self::is_valid_param($arguments['password'])) {
+		if (! self::is_valid_param($arguments['password'] ?? null)) {
 			throw $this->invalid_arg_exception('no password');
 		}
 		// SEE ALSO: Auth\AuthMechanismGfarm::is_valid_user()
@@ -329,7 +329,7 @@ class Gfarm extends \OC\Files\Storage\Local {
 		if ($this->mount && !file_exists($mountpoint)) {
 			try {
 				@mkdir($mountpoint, 0700, $recursive);
-			} catch (Error $e) {
+			} catch (\Error $e) {
 			}
 			if (! file_exists($mountpoint)) {
 				return null;
@@ -456,7 +456,7 @@ class Gfarm extends \OC\Files\Storage\Local {
 		$retval = null;
 		$lines = null;
 		exec($command, $lines, $retval);
-		$output = implode($lines);
+		$output = implode("\n", $lines);
 		#$this->debug("command output=" . $output);
 		if (self::is_timeout($retval, $timeout)) {
 			throw $this->timeout_exception('gfarm-mount ' . $mode, $timeout);
@@ -501,7 +501,7 @@ class Gfarm extends \OC\Files\Storage\Local {
 		foreach (glob($mountpoint . '.*/*') as $filename) {
 			try {
 				@unlink($filename);
-			} catch (Error $e) {
+			} catch (\Error $e) {
 				// ignore
 			}
 		}
@@ -512,7 +512,7 @@ class Gfarm extends \OC\Files\Storage\Local {
 				} else {
 					@unlink($filename);
 				}
-			} catch (Error $e) {
+			} catch (\Error $e) {
 				// ignore
 			}
 		}
@@ -522,7 +522,7 @@ class Gfarm extends \OC\Files\Storage\Local {
 				if (@rmdir($mountpoint)) {
 					break;
 				}
-			} catch (Error $e) {
+			} catch (\Error $e) {
 				// ignore
 			}
 			sleep(1);
@@ -765,13 +765,17 @@ EOF;
 			if (preg_match('/^client auth ' . $type . '/', $line)
 				&& preg_match('/: available/', $line)) {
 				if ($persist) {
-					file_put_contents($filepath, "1");
+					if (@file_put_contents($filepath, "1", LOCK_EX) === false) {
+						$this->gf->error('cannot write ' . $filepath);
+					}
 				}
 				return true;
 			}
 		}
 		if ($persist) {
-			file_put_contents($filepath, "0");
+			if (@file_put_contents($filepath, "0", LOCK_EX) === false) {
+				$this->gf->error('cannot write ' . $filepath);
+			}
 		}
 		return false;
 	}
@@ -960,7 +964,7 @@ class GfarmAuthGfarmSharedKey extends GfarmAuth {
 	public function __construct(Gfarm $gf) {
 		$this->init($gf, self::TYPE);
 		if ($gf->secureconn && ! $this->support_auth_tls()) {
-			throw $gf->auth_exception("TLS secure connection for Gfarm shared sey is not supported");
+			throw $gf->auth_exception("TLS secure connection for Gfarm shared key is not supported");
 		}
 		$this->method_select(self::METHOD_TLS_SHARED, self::METHOD_SHARED);
 	}

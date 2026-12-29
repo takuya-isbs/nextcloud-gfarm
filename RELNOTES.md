@@ -13,6 +13,11 @@ Not released yet.
 
 ### Bug fix
 
+- Storage\Gfarm: fix `catch (Error)` namespace lookup so `\Error` is
+  caught, avoid undefined array key warnings for missing `gfarm_dir`
+  or `password`, join command output lines with newlines, write
+  `SUPPORT_AUTH_TYPE_*` with `LOCK_EX`, and fix the "shared sey" typo
+  (since 1.0.0)
 - nextcloud/restore.sh: define `GF_SCHEME` when
   `NEXTCLOUD_BACKUP_USE_GFCP=1`; restore failed with an unbound
   variable error under `set -u` (since 1.0.0)
