@@ -19,9 +19,11 @@ if [ -f "${RESTORE_FLAG_PATH}" ]; then
 fi
 
 TMPDIR=$(mktemp --directory)
+GFCP_DIR=""
 
 remove_tmpdir()
 {
+    [ -n "${GFCP_DIR}" ] && rm -rf "${GFCP_DIR}"
     rm -rf "${TMPDIR}"
 }
 
@@ -41,6 +43,9 @@ GF_SCHEME=""
 if [ ${NEXTCLOUD_BACKUP_USE_GFCP} -eq 1 ] && type gfcp > /dev/null; then
     USE_GFCP=1
     GF_SCHEME="gfarm:"
+    GFCP_DIR=$(mktemp --directory)
+    chown "${NEXTCLOUD_USER}" "${GFCP_DIR}"
+    chmod 700 "${GFCP_DIR}"
 fi
 
 dec()
@@ -71,7 +76,8 @@ download()
     DST="${NAME}"
     DST_TMP="${DST}${SUFFIX}"
     if [ $USE_GFCP -eq 1 ]; then
-        ${SUDO_USER} gfcp "${GF_SCHEME}${SRC}" "${DST_TMP}"
+        ${SUDO_USER} gfcp "${GF_SCHEME}${SRC}" "${GFCP_DIR}/${DST_TMP}"
+        mv "${GFCP_DIR}/${DST_TMP}" "${DST_TMP}"
     else
         ${SUDO_USER} gfexport "${SRC}" > "${DST_TMP}"
     fi
