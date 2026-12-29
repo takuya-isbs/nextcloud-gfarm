@@ -48,6 +48,18 @@ Run `make reborn` after any of the following:
 - running `make build-nocache`, which rebuilds the image without the cache to
   update the packages in it
 
+### Migrating a custom `docker-compose.override.yml` from `nginx-proxy`
+
+If you copied `docker-compose.override.yml.http` or `.https` instead of
+keeping the symlink, update it for the official `nginx:stable` image:
+
+- Remove `VIRTUAL_HOST`, `DEFAULT_HOST`, `HTTPS_METHOD`, and the
+  `/var/run/docker.sock` mount.
+- Set `REVPROXY_MODE` (`http` or `https`), `SERVER_NAME`, `HTTP_PORT`,
+  `HTTPS_PORT` (for `https`), `UPSTREAM_URL=http://nextcloud:80`, and
+  `NGINX_ENVSUBST_FILTER` from the current `docker-compose.override.yml.http`
+  or `.https` template.
+
 ## Use a shell in the Nextcloud container
 
 Nextcloud user (www-data):

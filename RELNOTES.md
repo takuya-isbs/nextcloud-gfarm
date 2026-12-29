@@ -61,6 +61,13 @@ Not released yet.
 
 ### Updated feature
 
+- revproxy: replace `nginxproxy/nginx-proxy:alpine` and
+  `paulczar/omgwtfssl` with the official `nginx:stable` image and
+  fixed templates (`revproxy/templates/`), removing the
+  `/var/run/docker.sock` mount.  Standard `make` commands and the
+  `certs` volume layout are kept; custom `docker-compose.override.yml`
+  files using `VIRTUAL_HOST`, `DEFAULT_HOST` or `HTTPS_METHOD` should
+  be migrated to the new templates
 - static checks (test/lint.sh): bash -n / sh -n and shellcheck for
   shell scripts, and php -l on PHP 8.0 and 8.5, run by GitHub Actions
   on push and pull requests

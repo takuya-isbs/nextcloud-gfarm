@@ -1,18 +1,23 @@
 services:
   # generate selfsigned certificate
   selfsigned:
-    image: paulczar/omgwtfssl
+    image: nginx:stable
     restart: "no"
     environment:
-      - SSL_SUBJECT=${SERVER_NAME}
-      - CA_SUBJECT=ca@nextcloud-gfarm.example.com
-      - SSL_KEY=/certs/${SERVER_NAME}.key
-      - SSL_CSR=/certs/${SERVER_NAME}.csr
-      - SSL_CERT=/certs/${SERVER_NAME}.crt
-      - SSL_DNS=${SERVER_NAME}
-      - CA_EXPIRE=${CA_EXPIRE:-3650}
+      - SERVER_NAME=${SERVER_NAME}
       - SSL_EXPIRE=${SSL_EXPIRE:-3650}
       - SSL_SIZE=${SSL_SIZE:-4096}
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        set -eu
+        openssl req -x509 -newkey rsa:"$${SSL_SIZE}" -nodes -days "$${SSL_EXPIRE}" \
+          -subj "/CN=$${SERVER_NAME}" \
+          -addext "subjectAltName=DNS:$${SERVER_NAME}" \
+          -keyout "/certs/$${SERVER_NAME}.key" \
+          -out "/certs/$${SERVER_NAME}.crt"
+        chmod 600 "/certs/$${SERVER_NAME}.key"
     volumes:
       - certs:/certs
     network_mode: none

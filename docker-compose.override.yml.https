@@ -1,8 +1,4 @@
 services:
-  nextcloud:
-    environment:
-      - VIRTUAL_HOST=${SERVER_NAME}
-
   revproxy:
     build: ./revproxy
     privileged: false
@@ -12,18 +8,16 @@ services:
       - ${HTTP_PORT:-80}:${HTTP_PORT:-80}
       - ${HTTPS_PORT:-443}:${HTTPS_PORT:-443}
     environment:
-      - DEFAULT_HOST=${SERVER_NAME}
+      - REVPROXY_MODE=https
+      - SERVER_NAME=${SERVER_NAME}
       - HTTP_PORT=${HTTP_PORT:-80}
       - HTTPS_PORT=${HTTPS_PORT:-443}
-      # default: redirect from HTTP port to HTTPS port
-      #- HTTPS_METHOD=noredirect
+      - UPSTREAM_URL=http://nextcloud:80
+      - NGINX_ENVSUBST_FILTER=^(SERVER_NAME|HTTP_PORT|HTTPS_PORT|UPSTREAM_URL|MID_PORT)$$
     volumes:
-      - /var/run/docker.sock:/tmp/docker.sock:ro
-      - html:/usr/share/nginx/html
       - certs:/etc/nginx/certs:rw
     networks:
       - mynet2
 
 volumes:
-  html:
   certs:

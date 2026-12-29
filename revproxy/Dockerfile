@@ -1,5 +1,6 @@
-FROM nginxproxy/nginx-proxy:alpine
+FROM nginx:stable
 
-COPY default_location /etc/nginx/vhost.d/default_location
-COPY proxy.conf /etc/nginx/proxy.conf
+COPY templates/ /usr/local/share/nginx-templates/
+COPY 05-select-template.sh /docker-entrypoint.d/05-select-template.sh
 COPY cert-fingerprint.sh /cert-fingerprint.sh
+RUN chmod 755 /docker-entrypoint.d/05-select-template.sh
