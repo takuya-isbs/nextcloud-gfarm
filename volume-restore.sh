@@ -7,7 +7,7 @@ source ${BASEDIR}/volume-backup-common.sh
 
 IN_FILE="${1:-}"
 if [ -z "${IN_FILE}" ]; then
-    echo "Usage: $0 INTPUT_FILE"
+    echo "Usage: $0 INPUT_FILE"
     exit 1
 fi
 
@@ -49,7 +49,15 @@ cat "${WORKDIR}/${VERSION_FILE_NAME}"
 exist_error() {
     FILE="$1"
     if [ -d "${FILE}" ]; then
+        if [ "${FILE}" = "./${SECRETS_DIR_NAME}" ]; then
+            if [ -n "$(find "${FILE}" -mindepth 1 -maxdepth 1 ! -name '.gitkeep')" ]; then
+                echo "ERROR: ${FILE}: directory contains files"
+                exit 1
+            fi
+            return 0
+        fi
         echo "ERROR: ${FILE}: directory exists"
+        exit 1
     elif [ -e "${FILE}" ]; then
         echo "ERROR: ${FILE}: file exists"
         exit 1
@@ -61,7 +69,11 @@ for name in "${BACKUP_FILES[@]}"; do
 done
 
 for name in "${BACKUP_FILES[@]}"; do
-    cp -pR  "${WORKDIR}/${name}" "./${name}"
+    if [ -d "./${name}" ] && [ -d "${WORKDIR}/${name}" ]; then
+        cp -pR "${WORKDIR}/${name}/." "./${name}/"
+    else
+        cp -pR "${WORKDIR}/${name}" "./${name}"
+    fi
 done
 
 # COMPOSE is ready.

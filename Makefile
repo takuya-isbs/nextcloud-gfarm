@@ -104,11 +104,11 @@ service-list:
 
 _REMOVE_ALL_FOR_DEVELOP:
 	$(MAKE) down-REMOVE_VOLUMES || true
-	BACKUP_CONF=config.env.`date +%Y%m%d`; [ -f $$BACKUP_CONF ] || cp config.env || true
+	BACKUP_CONF=config.env.`date +%Y%m%d`; [ -f $$BACKUP_CONF ] || cp config.env $$BACKUP_CONF || true
 	rm -f ./secrets/db_password
 	rm -f ./docker-compose.override.yml ./config.env
 
-_REINSTAL_FOR_DEVELOP:
+_REINSTALL_FOR_DEVELOP:
 	$(MAKE) _REMOVE_ALL_FOR_DEVELOP
 	$(MAKE) init-dev
 	$(MAKE) selfsigned-cert-generate

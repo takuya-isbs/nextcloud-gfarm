@@ -13,6 +13,11 @@ Not released yet.
 
 ### Bug fix
 
+- volume-restore.sh: stop when a target directory (e.g. `secrets`)
+  already exists instead of overwriting it (since 2.2.1)
+- Makefile: pass the destination file to `cp config.env` in
+  `_REMOVE_ALL_FOR_DEVELOP`, and fix the typo `_REINSTAL_FOR_DEVELOP`
+  -> `_REINSTALL_FOR_DEVELOP` (since 1.0.0)
 - jwt-agent, myproxy-logon and gfstatus -S time out after
   GFARM_MOUNT_TIMEOUT seconds like gfarm-mount; the request (e.g.
   login) hung until the reverse proxy timed out when a jwt-server, a
