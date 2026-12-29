@@ -160,11 +160,9 @@ Optional requirements in case of NEXTCLOUD_GFARM_USE_GFARM_FOR_DATADIR=1:
      sudo docker cp <filename> nextcloud-gfarm-revproxy-1:/etc/nginx/certs/<filename>
      ```
 
-   - Or write your own docker-compose.override.yml, for example, to use a Let's
-     Encrypt certificate by acme-companion for nginx-proxy:
-     - <https://github.com/nginx-proxy/acme-companion>
-     - <https://github.com/nginx-proxy/acme-companion/blob/main/docs/Docker-Compose.md>
-     - <https://github.com/nextcloud/docker/blob/master/.examples/docker-compose/with-nginx-proxy/mariadb/fpm/docker-compose.yml>
+   - Or write your own docker-compose.override.yml, for example, to obtain
+     certificates with certbot and mount them into `/etc/nginx/certs` as
+     `${SERVER_NAME}.crt` and `${SERVER_NAME}.key`.
    - Run `make restart@revproxy` whenever the certificate files are updated.
 10. Open the URL in a web browser.
     - example: `https://<hostname>/`
