@@ -651,11 +651,20 @@ test('UNIT-CLEAN-003', 'only the mounts not configured are unmounted', function 
 	$conf = storage()->mountpoint;
 	mkdir($conf);
 	mkdir('/gf/S_removed');
-	fake('mount', "gfarm2fs on $conf type fuse.gfarm2fs (rw)\ngfarm2fs on /gf/S_removed type fuse.gfarm2fs (rw)\n");
+	fake('mount', "gfarm2fs on $conf type fuse.gfarm2fs (rw)\n"
+		. "gfarm2fs on /gf/S_removed type fuse.gfarm2fs (rw)\n"
+		. "gfarm2fs on /gfx/S_other type fuse.gfarm2fs (rw)\n");
 	$broken = configured('invalid');  // must not stop the job
 	run_cleanup([$broken, configured('/home/alice')]);
 	same(['fusermount -u /gf/S_removed'], array_values(preg_grep('/^fusermount/', called())), 'commands');
 	same([true, false], [is_dir($conf), is_dir('/gf/S_removed')], 'directories');
+
+	// when mount fails, leftover files must not be removed
+	$old = time() - 660;
+	touch('/gf/S_keep_on_mount_fail.gfarm2.conf', $old);
+	fake('mount', '', 1);
+	run_cleanup([configured('/home/alice')]);
+	same(true, file_exists('/gf/S_keep_on_mount_fail.gfarm2.conf'), 'kept when mount fails');
 });
 
 echo "### app: $count tests\n";

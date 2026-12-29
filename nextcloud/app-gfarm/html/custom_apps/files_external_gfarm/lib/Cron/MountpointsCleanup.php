@@ -30,20 +30,27 @@ class MountpointsCleanup extends TimedJob {
 	}
 
 	private function is_subdir($dir, $subdir) {
-		$len = mb_strlen($dir);
-		return (mb_substr($subdir, 0, $len) === $dir);
+		if (! is_string($dir) || $dir === '') {
+			return false;
+		}
+		$prefix = rtrim($dir, '/') . '/';
+		return str_starts_with($subdir, $prefix);
 	}
 
 	private function get_mounted() {
-		$command = "mount -t fuse.gfarm2fs | cut -d ' ' -f 3- | awk -F' type fuse' '{print $1}'";
-		$output = null;
+		$lines = array();
 		$retval = null;
-		exec($command, $lines, $retval);
-		if ($retval === 0) {
-			return $lines;
-		} else {
+		exec("mount -t fuse.gfarm2fs", $lines, $retval);
+		if ($retval !== 0) {
 			return null;
 		}
+		$mounted = array();
+		foreach ($lines as $line) {
+			if (preg_match('/^.+ on (.+) type fuse(?:\.|\s|$)/', $line, $m) === 1) {
+				$mounted[] = $m[1];
+			}
+		}
+		return $mounted;
 	}
 
 	public $LOG_PREFIX = "MountpointsCleanup(Gfarm): ";
@@ -114,8 +121,12 @@ class MountpointsCleanup extends TimedJob {
 				&& ! in_array($mounted, $mountpoint_list, true)) {
 				// umount unknown mp (removed or changed from settings)
 				try {
-					Storage\Gfarm::umount_static($this, $mounted);
-					$this->info("auto umount: " . $mounted);
+					$rc = Storage\Gfarm::umount_static($this, $mounted);
+					if ($rc === 0) {
+						$this->info("auto umount: " . $mounted);
+					} else {
+						$this->error("auto umount failed (status=" . $rc . "): " . $mounted);
+					}
 				} catch (Throwable $e) {
 					// ignore
 				}
@@ -159,7 +170,11 @@ class MountpointsCleanup extends TimedJob {
 		}
 		$min_age = 600;
 		$now = time();
-		foreach (scandir($pool) as $name) {
+		$entries = @scandir($pool);
+		if ($entries === false) {
+			return;
+		}
+		foreach ($entries as $name) {
 			if ($name === '.' || $name === '..'
 				|| strncmp($name, 'SUPPORT_AUTH_TYPE_', 18) === 0) {
 				continue;
@@ -194,7 +209,11 @@ class MountpointsCleanup extends TimedJob {
 					// (<mountpoint>.jwt/token.jwt)
 					$this->jwt_agent_stop(substr($path, 0, -4));
 				}
-				foreach (scandir($path) as $sub) {
+				$subentries = @scandir($path);
+				if ($subentries === false) {
+					continue;
+				}
+				foreach ($subentries as $sub) {
 					if ($sub === '.' || $sub === '..') {
 						continue;
 					}

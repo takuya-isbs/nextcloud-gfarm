@@ -15,6 +15,10 @@ Not released yet.
 
 ### Bug fix
 
+- MountpointsCleanup: detect `mount` command failures directly instead
+  of masking them behind a pipeline, require a trailing `/` in
+  `is_subdir()` so `/gf` does not match `/gfx`, guard `scandir()`
+  against `false`, and log failed auto-unmounts (since 1.0.0)
 - nextcloud/backup.sh: acquire the backup lock before registering
   cleanup traps so a second invocation cannot remove the running
   backup's lock or disable maintenance mode, and wait for background
