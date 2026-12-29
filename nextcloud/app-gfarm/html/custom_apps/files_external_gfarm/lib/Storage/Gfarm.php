@@ -140,7 +140,7 @@ class Gfarm extends \OC\Files\Storage\Local {
 		}
 		// SEE ALSO: Auth\AuthMechanismGfarm::is_valid_user()
 		if (! AuthMechanismGfarm::is_valid_user($arguments['user'] ?? null)) {
-			throw $this->invalid_arg_exception('invalid username (whitespace and control characters are not allowed)');
+			throw $this->invalid_arg_exception('invalid username (whitespace, "/" and control characters are not allowed)');
 		}
 
 		$this->debug_traceid = bin2hex(random_bytes(4));

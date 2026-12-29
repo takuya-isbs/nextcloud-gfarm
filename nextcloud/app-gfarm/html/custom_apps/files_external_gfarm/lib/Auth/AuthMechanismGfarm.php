@@ -39,11 +39,12 @@ class AuthMechanismGfarm extends AuthMechanism {
 	}
 
 	// The user name is written to files (e.g. the local_user_map of the
-	// shared key method) and passed to commands, so whitespace (including
-	// newlines) and control characters are not allowed.
+	// shared key method), passed to commands, and concatenated with
+	// gfarm_dir in Storage\Gfarm::id_init() (SEC-2), so whitespace
+	// (including newlines), "/" and control characters are not allowed.
 	public static function is_valid_user($user): bool {
 		return is_string($user) && $user !== ''
-			&& preg_match('/[\s\x00-\x1f\x7f]/', $user) !== 1;
+			&& preg_match('/[\s\/\x00-\x1f\x7f]/', $user) !== 1;
 	}
 
 	// Validation when the storage is saved (StoragesController::validate()).

@@ -177,7 +177,7 @@ const DIRS = [
 const USERS = [
 	['alice', true], ['a.b-c@example.org', true],
 	['', false], [null, false], [1, false], ['a b', false], ["a\nb", false],
-	["a\tb", false], ["a\x01", false], ["a\x7f", false],
+	["a\tb", false], ["a\x01", false], ["a\x7f", false], ['alice/dir', false],
 ];
 
 test('UNIT-PARAM-001', 'insecure connection is allowed only by the administrator', function () {

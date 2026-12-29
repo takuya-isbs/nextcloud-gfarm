@@ -6,6 +6,8 @@ Not released yet.
 
 ### Security fix
 
+- the username of a Gfarm storage must not contain "/" to prevent
+  `storage_id` collisions with `gfarm_dir` (since 1.0.0)
 - the password of a Gfarm storage (e.g. the passphrase of jwt-agent or
   the shared key) was written in nextcloud.log in the stack trace of
   an exception (e.g. when logon failed); hide it with
