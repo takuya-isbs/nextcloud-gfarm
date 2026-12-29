@@ -300,17 +300,18 @@ section "validation on save"
 
 BASE='"user":"dummy","password":"dummy"'
 declare -A CASES=(
-	["E2E-VALID-003|jwt-server URL not allowed (XOAuth2JWTAgent)"]='"gfarm_dir":"/x","insecureconn":false,'"$BASE"',"url":"http://127.0.0.1:9"'
-	["E2E-VALID-001|relative Gfarm directory (Backend)"]='"gfarm_dir":"x","insecureconn":false,'"$BASE"
-	["E2E-VALID-002|username with a newline (AuthMechanism)"]='"gfarm_dir":"/x","insecureconn":false,"user":"alice\nbob www-data","password":"dummy"'
+	["E2E-VALID-003|gfarm_xoauth2_jwtagent|jwt-server URL not allowed (XOAuth2JWTAgent)"]='"gfarm_dir":"/x","insecureconn":false,'"$BASE"',"url":"http://127.0.0.1:9"'
+	["E2E-VALID-001|$AUTH|relative Gfarm directory (Backend)"]='"gfarm_dir":"x","insecureconn":false,'"$BASE"
+	["E2E-VALID-002|$AUTH|username with a newline (AuthMechanism)"]='"gfarm_dir":"/x","insecureconn":false,"user":"alice\nbob www-data","password":"dummy"'
 )
 for name in "${!CASES[@]}"; do
-	code=$(api POST /userstorages "{\"mountPoint\":\"/regression-test\",\"backend\":\"gfarm\",\"authMechanism\":\"gfarm_xoauth2_jwtagent\",\"backendOptions\":{${CASES[$name]}}}")
+	IFS='|' read -r id auth desc <<< "$name"
+	code=$(api POST /userstorages "{\"mountPoint\":\"/regression-test\",\"backend\":\"gfarm\",\"authMechanism\":\"$auth\",\"backendOptions\":{${CASES[$name]}}}")
 	if [ "$code" != 422 ]; then
-		id=$(json "$WORK/api.out" "j.get('id', '')" 2> /dev/null)
-		[ -n "$id" ] && CREATED_STORAGES+=("$id")
+		cid=$(json "$WORK/api.out" "j.get('id', '')" 2> /dev/null)
+		[ -n "$cid" ] && CREATED_STORAGES+=("$cid")
 	fi
-	check "${name%%|*}" "${name#*|} is rejected on save (HTTP $code)" test "$code" = 422
+	check "$id" "$desc is rejected on save (HTTP $code)" test "$code" = 422
 done
 occ files_external:list "$NC_USER" --output=json > "$WORK/storages2.json" 2> /dev/null
 check E2E-VALID-004 "no storage was created by rejected requests" test "$(json "$WORK/storages2.json" "len(j)")" = "$NUM_STORAGES"
@@ -498,8 +499,8 @@ check E2E-DENY-001 "status of the storage is an error (HTTP $code, status=$statu
 check E2E-EDIT-003 "owner of the new storage is $NC_USER" \
 	test "$(json "$WORK/api.out" "j['backendOptions'].get('storage_owner')")" = "$NC_USER"
 read -r code entries secs <<< "$(propfind "$WORK/invalid.xml" /regression-invalid)"
-# Nextcloud returns the entry of the mount point itself
-check E2E-DENY-002 "no files are listed (HTTP $code, entries=$entries)" test "$entries" -le 1
+# Nextcloud returns 207 with only the entry of the mount point itself
+check E2E-DENY-002 "no files are listed (HTTP $code, entries=$entries)" test "$code" = 207 -a "$entries" -le 1
 code=$(dav GET /regression-invalid/file1.txt)
 check E2E-DENY-003 "a file cannot be read (HTTP $code)" test "$code" -ge 400
 code=$(dav PUT /regression-invalid/file.txt -T "$WORK/src")
