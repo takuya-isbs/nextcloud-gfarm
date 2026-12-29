@@ -159,6 +159,28 @@ function storage(string $scheme = SHARED, array $override = []): Gfarm {
 	return new Gfarm(options($scheme, $override));
 }
 
+if (getenv('UNIT_AGENT_CONCURRENT_CHILD') === '1') {
+	$config = new Config();
+	$GLOBALS['config'] = $config;
+	OC::$server = new Server();
+	OC::$server->services = [
+		OCP\IConfig::class => $config,
+		GlobalStoragesService::class => new GlobalStoragesService(),
+	];
+	TestLog::$messages = [];
+	putenv('JWT_SERVER_URLS=' . URL1 . ',' . URL2);
+	$o = null;
+	try {
+		storage(JWT, ['storage_owner' => 'alice'])->auth->logon($o);
+		exit(0);
+	} catch (StorageAuthException $e) {
+		exit(1);
+	} catch (\Throwable $e) {
+		fwrite(STDERR, get_class($e) . ': ' . $e->getMessage() . "\n");
+		exit(2);
+	}
+}
+
 function call(object $o, string $method, ...$args) {
 	$m = new ReflectionMethod($o, $method);
 	if (PHP_VERSION_ID < 80100) {
@@ -589,6 +611,31 @@ test('UNIT-AGENT-002', 'JWT_AGENT_MAX_PER_USER', function () {
 			same(null, thrown(function () use ($s) { $s->auth->logon($o); }), "$label again (not counted twice)");
 		}
 	}
+	// owner file write failure aborts logon
+	exec('rm -rf /gf/*.jwt');
+	putenv('JWT_AGENT_MAX_PER_USER=1');
+	$s = storage(JWT, ['storage_owner' => 'alice']);
+	mkdir("$s->mountpoint.jwt/owner", 0700, true);
+	same(StorageAuthException::class,
+		thrown(function () use ($s) { $s->auth->logon($o); }), 'owner write failure');
+	// concurrent logon waits for .jwt-agent-limit.lock and sees the updated count
+	exec('rm -rf /gf/*.jwt /gf/.jwt-agent-limit.lock');
+	putenv('JWT_AGENT_MAX_PER_USER=1');
+	$s = storage(JWT, ['storage_owner' => 'alice']);
+	$lock = fopen('/gf/.jwt-agent-limit.lock', 'c');
+	same(true, $lock && flock($lock, LOCK_EX), 'test holds jwt-agent limit lock');
+	$child_env = array_merge(getenv(), ['JWT_AGENT_MAX_PER_USER' => '1', 'UNIT_AGENT_CONCURRENT_CHILD' => '1']);
+	$proc = proc_open([PHP_BINARY, __FILE__], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, null, $child_env);
+	same(true, is_resource($proc), 'child process started');
+	usleep(200000);
+	same(false, is_file("$s->mountpoint.jwt/owner"), 'child blocked while lock is held');
+	mkdir('/gf/A_other.jwt', 0700, true);
+	file_put_contents('/gf/A_other.jwt/owner', 'alice');
+	flock($lock, LOCK_UN);
+	fclose($lock);
+	$err = trim((string)stream_get_contents($pipes[2]));
+	$status = proc_close($proc);
+	same(1, $status, "child rejected after lock release when limit is reached (stderr=$err)");
 });
 
 // ----------------------------------------------------- unmount and cleanup

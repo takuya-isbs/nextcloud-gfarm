@@ -1198,29 +1198,46 @@ EOF;
 			$max = (int)$max;
 		}
 		$my_dir = dirname($this->jwt_user_path());
-		if ($max > 0) {
-			$count = 0;
-			$dirs = glob(Gfarm::GFARM_MOUNTPOINT_POOL . '*.jwt', GLOB_ONLYDIR);
-			foreach (($dirs ?: array()) as $dir) {
-				if ($dir === $my_dir) {
-					continue;
+		$lock_path = Gfarm::GFARM_MOUNTPOINT_POOL . '.jwt-agent-limit.lock';
+		$lock_fp = @fopen($lock_path, 'c');
+		if ($lock_fp === false) {
+			throw $this->gf->auth_exception('cannot open lock file for JWT_AGENT_MAX_PER_USER');
+		}
+		@chmod($lock_path, 0600);
+		if (! flock($lock_fp, LOCK_EX)) {
+			fclose($lock_fp);
+			throw $this->gf->auth_exception('cannot lock file for JWT_AGENT_MAX_PER_USER');
+		}
+		try {
+			if ($max > 0) {
+				$count = 0;
+				$dirs = glob(Gfarm::GFARM_MOUNTPOINT_POOL . '*.jwt', GLOB_ONLYDIR);
+				foreach (($dirs ?: array()) as $dir) {
+					if ($dir === $my_dir) {
+						continue;
+					}
+					$f = $dir . '/' . self::OWNER_FILE;
+					if (is_file($f) && trim((string)@file_get_contents($f)) === $owner) {
+						$count++;
+					}
 				}
-				$f = $dir . '/' . self::OWNER_FILE;
-				if (is_file($f) && trim((string)@file_get_contents($f)) === $owner) {
-					$count++;
+				if ($count >= $max) {
+					throw $this->gf->auth_exception(
+						'too many XOAUTH2+jwt-agent storages for this user (JWT_AGENT_MAX_PER_USER=' . $max . ')');
 				}
 			}
-			if ($count >= $max) {
-				throw $this->gf->auth_exception(
-					'too many XOAUTH2+jwt-agent storages for this user (JWT_AGENT_MAX_PER_USER=' . $max . ')');
+			if (! is_dir($my_dir) && ! @mkdir($my_dir, 0700) && ! is_dir($my_dir)) {
+				throw $this->gf->auth_exception('cannot create directory for JWT_AGENT_MAX_PER_USER');
 			}
+			$owner_file = $my_dir . '/' . self::OWNER_FILE;
+			if (@file_put_contents($owner_file, $owner, LOCK_EX) === false) {
+				throw $this->gf->auth_exception('cannot write owner file for JWT_AGENT_MAX_PER_USER');
+			}
+			@chmod($owner_file, 0600);
+		} finally {
+			flock($lock_fp, LOCK_UN);
+			fclose($lock_fp);
 		}
-		if (! is_dir($my_dir)) {
-			@mkdir($my_dir, 0700);
-		}
-		$owner_file = $my_dir . '/' . self::OWNER_FILE;
-		@file_put_contents($owner_file, $owner);
-		@chmod($owner_file, 0600);
 	}
 
 	public function logon(&$output) {

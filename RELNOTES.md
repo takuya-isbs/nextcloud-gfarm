@@ -15,6 +15,9 @@ Not released yet.
 
 ### Bug fix
 
+- GfarmAuthXOAuth2JWTAgent: serialize `JWT_AGENT_MAX_PER_USER` checks
+  with `flock()` so concurrent logons cannot exceed the limit
+  (since 2.3.0)
 - Storage\Gfarm: also guard `rmdir`, `is_file`, `filetype`, `filesize`,
   `filemtime`, `file_get_contents`, `file_put_contents`, `unlink`,
   `rename`, `copy` and `writeStream` with `assertMounted()` so an

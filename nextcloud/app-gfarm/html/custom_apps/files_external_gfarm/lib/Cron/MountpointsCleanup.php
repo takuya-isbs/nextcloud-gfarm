@@ -176,6 +176,7 @@ class MountpointsCleanup extends TimedJob {
 		}
 		foreach ($entries as $name) {
 			if ($name === '.' || $name === '..'
+				|| $name === '.jwt-agent-limit.lock'
 				|| strncmp($name, 'SUPPORT_AUTH_TYPE_', 18) === 0) {
 				continue;
 			}
